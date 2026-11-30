@@ -11,6 +11,7 @@ resources:
 - ../../base/insight-api
 - ../../base/publish-api
 - ../../base/redis
+- priorityclass-apps.yaml
 
   # 로그인 없이 둘러보기(게스트 데모) 활성 — iam 이 게스트 토큰 발급 + 데모 봇/WS 부트스트랩 + 야간 게스트 정리.
   # 분산 캐시(workspace-role·iam-user-profile + 대시보드) 공유. 같은 apps ns 의 redis Service.

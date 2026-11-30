@@ -15,6 +15,7 @@ spec:
       labels: { app: publish-api }
     spec:
       nodeSelector: { role: platform }           # node1 배치 — apps 노드에 JVM 5개가 몰려 배포 시 기동 CPU 경합(2026-11-05). core·iam·noti 는 apps 노드
+      priorityClassName: apps-default              # 노드 압박 시 platform(gateway)보다 먼저 evict
       terminationGracePeriodSeconds: 30            # preStop(5s) + in-flight 정리 여유
       # ghcr public 이미지라 imagePullSecrets 불필요. private 전환 시 여기에 추가.
       containers:

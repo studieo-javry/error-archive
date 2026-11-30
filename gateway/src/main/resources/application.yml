@@ -8,10 +8,13 @@
 spring:
   application:
     name: gateway
+  lifecycle:
+    timeout-per-shutdown-phase: 20s   # graceful 단계 최대 대기(진행 중 요청 처리 유예)
   profiles:
     default: prod
 
 server:
+  shutdown: graceful           # SIGTERM 시 새 요청 거부 + 진행 중 요청 완료 후 종료(preStop 과 보완)
   # Tomcat RemoteIpValve 가 X-Forwarded-For/Proto 를 처리한다. 신뢰 프록시를 건너뛴 첫 주소가 remoteAddr.
   # 신뢰 대역 기본값은 사설망 전체(10/8 등) — prod 는 application-prod.yml 에서 LB 대역으로 좁힌다.
   forward-headers-strategy: native

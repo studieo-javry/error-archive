@@ -5,6 +5,8 @@
 spring:
   application:
     name: publish-api
+  lifecycle:
+    timeout-per-shutdown-phase: 20s   # graceful 단계 최대 대기(진행 중 요청 처리 유예)
   profiles:
     default: prod          # 다른 서비스와 동일 — 명시 프로파일 없으면 prod. 로컬은 SPRING_PROFILES_ACTIVE=local
   jpa:
@@ -13,6 +15,7 @@ spring:
       hibernate.jdbc.time_zone: UTC
 
 server:
+  shutdown: graceful           # SIGTERM 시 새 요청 거부 + 진행 중 요청 완료 후 종료(preStop 과 보완)
   forward-headers-strategy: framework
   port: 8084
   # 공개 페이지 HTML / JSON 응답 gzip (PDF 는 이미 압축이라 제외 대상). core-api 와 동일.

@@ -1,0 +1,9 @@
+# apps-default — apps ns 마이크로서비스용(cluster-scoped). 노드 압박 시 platform(gateway)보다 먼저 evict.
+# 이 class 를 쓰는 stg overlay 가 소유 → 같은 ArgoCD sync 에서 생성되어 pod 참조 순서 리스크 최소화.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: apps-default
+value: 1000
+globalDefault: false
+description: "error-archive 애플리케이션 마이크로서비스 — platform 보다 먼저 evict 허용."

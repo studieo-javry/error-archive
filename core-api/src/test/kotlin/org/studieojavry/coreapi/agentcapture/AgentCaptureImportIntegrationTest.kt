@@ -240,6 +240,24 @@ class AgentCaptureImportIntegrationTest {
     }
 
     @Test
+    fun `stepEdits 로 Step 유형·Insight 를 정정·추가·제거할 수 있다`() {
+        val (uuid, _) = seedCapture(userId, seal = true)
+        // a1: 유형 정정 + Insight 신규(원본 없음), a2: Insight 빈 문자열로 제거(유형은 미정정→원본 유지)
+        val body = """{"reviewedRevision":1,"selectedAttemptIds":["a1","a2"],"selectedSolutionIds":["s1"],""" +
+            """"stepEdits":{"a1":{"attemptType":"CODE_CHANGE","insight":"널 가드를 추가했다"},"a2":{"insight":""}}}"""
+        doImport(uuid, userId, "imp-stepedit", body).andExpect(status().isCreated)
+
+        val caseId = captures.findByUuid(uuid)!!.importedCaseId!!
+        val createdSteps = steps.findAllByErrorCaseId(caseId).sortedBy { it.orderIndex }
+        // a1: 유형·Insight 정정 반영
+        assertEquals("CODE_CHANGE", createdSteps[0].attemptType)
+        assertEquals("널 가드를 추가했다", createdSteps[0].insight)
+        // a2: insight 빈 문자열 → 제거(null), 유형은 미정정이라 캡처 원본("fix") 유지
+        assertNull(createdSteps[1].insight)
+        assertEquals("fix", createdSteps[1].attemptType)
+    }
+
+    @Test
     fun `같은 요청 재반영은 다른 키여도 같은 케이스를 200 으로 (CaptureImport 해시 멱등)`() {
         val (uuid, _) = seedCapture(userId, seal = true)
 

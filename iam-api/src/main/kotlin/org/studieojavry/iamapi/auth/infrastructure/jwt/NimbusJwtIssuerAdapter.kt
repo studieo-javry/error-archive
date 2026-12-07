@@ -26,6 +26,9 @@ class NimbusJwtIssuerAdapter(
     override fun issueGuestAccessToken(userId: Long, expiresAt: Instant): String =
         sign(userId, expiresAt, typ = "access", roles = listOf("GUEST"))
 
+    override fun issueViewerAccessToken(userId: Long, expiresAt: Instant): String =
+        sign(userId, expiresAt, typ = "access", roles = listOf("VIEWER"))
+
     override fun issueSseTicket(userId: Long, expiresAt: Instant): String =
         sign(userId, expiresAt, typ = "sse")
 

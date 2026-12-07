@@ -278,9 +278,18 @@ class ImportCaptureUseCase(
                     ),
                     // 최종 Step 상태: 사용자가 정정했으면 그 값, 아니면 캡처 Attempt 결과서 파생.
                     status = edit?.status ?: mapStatus(attempt.result),
-                    attemptType = attempt.attemptType?.takeIf { it.isNotBlank() }?.let { truncate(it, ATTEMPT_TYPE_MAX) },
+                    // 유형·Insight: 사용자가 정정했으면 그 값(빈 문자열은 제거), 아니면 캡처 Attempt 원본.
+                    attemptType = if (edit?.attemptType != null) {
+                        edit.attemptType.ifBlank { null }?.let { truncate(it, ATTEMPT_TYPE_MAX) }
+                    } else {
+                        attempt.attemptType?.takeIf { it.isNotBlank() }?.let { truncate(it, ATTEMPT_TYPE_MAX) }
+                    },
                     body = body,
-                    insight = attempt.detail.insight?.takeIf { it.isNotBlank() }?.let { truncate(it, INSIGHT_MAX) },
+                    insight = if (edit?.insight != null) {
+                        edit.insight.ifBlank { null }?.let { truncate(it, INSIGHT_MAX) }
+                    } else {
+                        attempt.detail.insight?.takeIf { it.isNotBlank() }?.let { truncate(it, INSIGHT_MAX) }
+                    },
                 )
             )
             stepIdByClientAttempt[attempt.clientAttemptId] = step.id!!
@@ -551,6 +560,8 @@ data class StepEdit(
     val title: String? = null,
     val body: String? = null,
     val status: StepStatus? = null,
+    val attemptType: String? = null,
+    val insight: String? = null,
 )
 
 /**

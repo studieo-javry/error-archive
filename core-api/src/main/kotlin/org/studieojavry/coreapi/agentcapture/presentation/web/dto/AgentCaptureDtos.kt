@@ -315,6 +315,10 @@ data class StepEditRequest(
     val body: String? = null,
     @Schema(description = "최종 Step 상태 정정. null 이면 캡처 Attempt 결과서 파생된 기본 상태.", allowableValues = ["RESOLVED", "IN_PROGRESS", "FAILED"])
     val status: StepStatus? = null,
+    @Schema(description = "Step 유형(attemptType) override. null 이면 캡처 원본 유지, 빈 문자열이면 유형 없음.")
+    val attemptType: String? = null,
+    @Schema(description = "Step Insight override. null 이면 캡처 원본 유지, 빈 문자열이면 Insight 없음.")
+    val insight: String? = null,
 )
 
 @Schema(description = "검토 중 Solution 수정. null 필드는 캡처 원본 유지, description 은 빈 문자열이면 설명 없음.")

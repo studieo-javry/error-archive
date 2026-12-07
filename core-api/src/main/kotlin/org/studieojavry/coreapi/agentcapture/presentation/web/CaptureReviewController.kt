@@ -188,7 +188,7 @@ class CaptureReviewController(
                     markResolved = request.markResolved,
                     editedTitle = request.editedTitle,
                     editedDescription = request.editedDescription,
-                    stepEdits = request.stepEdits.mapValues { StepEdit(it.value.title, it.value.body, it.value.status) },
+                    stepEdits = request.stepEdits.mapValues { StepEdit(it.value.title, it.value.body, it.value.status, it.value.attemptType, it.value.insight) },
                     solutionEdits = request.solutionEdits.mapValues {
                         SolutionEdit(it.value.title, it.value.description, it.value.verification, it.value.clearVerification)
                     },

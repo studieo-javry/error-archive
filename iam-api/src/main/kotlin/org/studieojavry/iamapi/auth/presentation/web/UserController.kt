@@ -86,7 +86,8 @@ UserController(
         val r = getMyProfileUseCase.invoke(userId)
         return MyProfileResponse(
             userId = r.userId,
-            email = r.email,
+            // 리뷰어(읽기 전용) 세션은 소유자 이메일을 노출하지 않는다 — public 진입이라 PII 보호.
+            email = if (isViewer(jwt)) null else r.email,
             handle = r.handle,
             displayName = r.displayName,
             avatarUrl = r.avatarUrl,
@@ -305,10 +306,12 @@ UserController(
         @Parameter(hidden = true) @AuthenticationPrincipal jwt: Jwt
     ): List<ConnectionResponse> {
         val userId = currentUserId(jwt)
+        val viewer = isViewer(jwt)
         return listMyConnectionsUseCase.invoke(userId).map {
             ConnectionResponse(
                 provider = it.provider,
-                providerEmail = it.providerEmail,
+                // 리뷰어(읽기 전용) 세션은 provider 이메일(GitHub 등)을 노출하지 않는다.
+                providerEmail = if (viewer) null else it.providerEmail,
                 profileUrl = it.profileUrl,
                 linkedAt = it.linkedAt,
             )
@@ -528,4 +531,8 @@ UserController(
     private fun currentUserId(jwt: Jwt): Long =
         jwt.subject?.toLongOrNull()
             ?: throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid subject claim")
+
+    /** 리뷰어(내 계정 둘러보기) 읽기 전용 세션 여부 — roles claim 에 VIEWER 포함. 소유자 PII 마스킹 판정에 사용. */
+    private fun isViewer(jwt: Jwt): Boolean =
+        jwt.getClaimAsStringList("roles")?.contains("VIEWER") == true
 }

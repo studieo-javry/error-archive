@@ -70,6 +70,11 @@ class SecurityConfig {
                 it.accessDeniedHandler(accessDeniedHandler)
             }
             .addFilterBefore(internalTokenFilter, UsernamePasswordAuthenticationFilter::class.java)
+            // 리뷰어(ROLE_VIEWER) 읽기 전용 강제 — 변경 메서드(POST/PUT/PATCH/DELETE)를 403 차단.
+            .addFilterAfter(
+                org.studieojavry.sharederror.security.ViewerReadOnlyFilter(accessDeniedHandler),
+                InternalTokenAuthenticationFilter::class.java,
+            )
         return http.build()
     }
 

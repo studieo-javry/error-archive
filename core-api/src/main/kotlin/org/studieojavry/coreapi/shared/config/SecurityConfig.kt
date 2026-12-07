@@ -81,6 +81,11 @@ class SecurityConfig {
                 it.accessDeniedHandler(accessDeniedHandler)
             }
             .addFilterBefore(internalTokenFilter, UsernamePasswordAuthenticationFilter::class.java)
+            // 리뷰어(ROLE_VIEWER) 읽기 전용 강제 — 인증 필터 뒤에서 변경 메서드(POST/PUT/PATCH/DELETE)를 403 차단.
+            .addFilterAfter(
+                org.studieojavry.sharederror.security.ViewerReadOnlyFilter(accessDeniedHandler),
+                InternalTokenAuthenticationFilter::class.java,
+            )
 
         // local 프로필이면 X-Test-User-Id 헤더 인증 필터를 앞에 추가(헤더 없으면 통과)
         devHeaderAuthFilter.ifAvailable { filter ->

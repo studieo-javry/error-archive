@@ -83,6 +83,8 @@ class SecurityConfig {
                     "/api/v1/auth/logout",
                     // 게스트("로그인 없이 둘러보기") — OAuth 없이 임시 토큰 발급. 로그인 *전* 이라 인증 없이 호출. (gateway 도 permitAll + rate-limit)
                     "/api/v1/auth/guest",
+                    // 리뷰어("내 계정 둘러보기") — OAuth 없이 소유자 계정 읽기 전용 토큰 발급. 로그인 *전* 호출. (gateway 도 permitAll + rate-limit)
+                    "/api/v1/auth/reviewer",
                     // health probe — 기본 경로 + prod 의 base-path(/internal/actuator) 하위,
                     // readiness/liveness 그룹(/health/**) 까지 permit (k8s probe 401 방지).
                     "/actuator/health", "/actuator/health/**",
@@ -118,6 +120,12 @@ class SecurityConfig {
                     jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
                 }
             }
+            // 리뷰어(ROLE_VIEWER) 읽기 전용 강제 — Bearer 인증 필터 뒤에서 SecurityContext 를 보고
+            // 변경 메서드를 403 으로 막는다. 소유자 계정 둘러보기 중 쓰기(PATCH /me, 탈퇴, 연결 해제 등) 차단.
+            .addFilterAfter(
+                org.studieojavry.sharederror.security.ViewerReadOnlyFilter(accessDeniedHandler),
+                org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter::class.java,
+            )
         return http.build()
     }
 

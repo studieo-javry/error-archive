@@ -110,6 +110,20 @@ class RouteConfig(
             .build()
 
     /**
+     * 리뷰어("내 계정 둘러보기") 읽기 전용 토큰 발급 — 무인증 public. per-IP rate limit 로 남용(토큰 폭주) 방어.
+     * iamApiRoute(`/api/v1/auth` 하위) 의 서브셋이라 더 구체적인 이 라우트를 위에 선언해야 먼저 매칭된다.
+     * 비멱등 발급이라 retry 미적용.
+     */
+    @Bean
+    fun reviewerLoginRoute(): RouterFunction<ServerResponse> =
+        route("auth-reviewer")
+            .route(path("/api/v1/auth/reviewer"), http())
+            .before(uri(downstream.iamApi))
+            .filter(RateLimitFilters.perIp(rateLimiter, "auth-reviewer", capacity = 10.0, refillPerSec = 0.1))
+            .filter(circuitBreaker("iamApiCB", "/__fallback/iam-api"))
+            .build()
+
+    /**
      * agent 연결 토큰 관리(발급/조회/폐기) — 웹 세션 전용. api/v1/me 하위는 기존 어떤 라우트에도
      * 안 잡히므로 명시. iam-api 소속이며 기본 체인(JWT)으로 인증된다.
      */

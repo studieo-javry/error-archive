@@ -30,6 +30,11 @@ configMapGenerator:
   - TRACING_EXPORT_ENABLED=true
   - TRACING_ZIPKIN_ENDPOINT=http://10.0.0.183:9411/api/v2/spans
   - DEMO_ENABLED=true
+  # 채용 담당자 "내 계정 둘러보기"(리뷰어 읽기 전용 세션). iam 만 토큰 발급 — 다운스트림은 ROLE_VIEWER 를
+  # ViewerReadOnlyFilter 가 항상 존중(설정 불요). TARGET_USER_ID 는 비밀이 아니라 식별자(소유자 계정).
+  # 모든 쓰기는 서버(403)가 막으므로 공개 진입이어도 데이터는 읽기 전용. 이메일/GitHub이메일은 마스킹.
+  - REVIEWER_ENABLED=true
+  - REVIEWER_TARGET_USER_ID=1
   name: iam-api-env
 - literals:
   - SPRING_PROFILES_ACTIVE=prod

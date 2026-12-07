@@ -24,15 +24,15 @@ resources:
   # 비용 메트릭(llm_draft_estimated_cost_usd_total) 추정 단가(USD/1M tokens). Haiku $1/$5 기준 추정치 —
   # 과금이 아니라 알림용 추정이라 ±오차 허용. 실단가는 콘솔 Usage(비용÷토큰)로 역산해 조정 가능.
   # 분산 추적 전송 — 5개 서비스 모두 DB VM Tempo(Zipkin 수신 9411)로 span 을 보낸다. apps ns NetworkPolicy allow-egress 에 9411 허용 필요.
+  # 채용 담당자 "내 계정 둘러보기"(리뷰어 읽기 전용 세션). iam 만 토큰 발급 — 다운스트림은 ROLE_VIEWER 를
+  # ViewerReadOnlyFilter 가 항상 존중(설정 불요). TARGET_USER_ID 는 비밀이 아니라 식별자(소유자 계정).
+  # 모든 쓰기는 서버(403)가 막으므로 공개 진입이어도 데이터는 읽기 전용. 이메일/GitHub이메일은 마스킹.
 configMapGenerator:
 - literals:
   - SPRING_PROFILES_ACTIVE=prod
   - TRACING_EXPORT_ENABLED=true
   - TRACING_ZIPKIN_ENDPOINT=http://10.0.0.183:9411/api/v2/spans
   - DEMO_ENABLED=true
-  # 채용 담당자 "내 계정 둘러보기"(리뷰어 읽기 전용 세션). iam 만 토큰 발급 — 다운스트림은 ROLE_VIEWER 를
-  # ViewerReadOnlyFilter 가 항상 존중(설정 불요). TARGET_USER_ID 는 비밀이 아니라 식별자(소유자 계정).
-  # 모든 쓰기는 서버(403)가 막으므로 공개 진입이어도 데이터는 읽기 전용. 이메일/GitHub이메일은 마스킹.
   - REVIEWER_ENABLED=true
   - REVIEWER_TARGET_USER_ID=1
   name: iam-api-env
@@ -76,16 +76,16 @@ configMapGenerator:
 images:
 - name: core-api
   newName: ghcr.io/studieo-javry/core-api
-  newTag: f10b037397a755b4e4a733bf6e40b5b352a5d62b
+  newTag: ddfb49fd653e8dc3515f00d0d3b73fe1569c1aee
 - name: iam-api
   newName: ghcr.io/studieo-javry/iam-api
-  newTag: f10b037397a755b4e4a733bf6e40b5b352a5d62b
+  newTag: ddfb49fd653e8dc3515f00d0d3b73fe1569c1aee
 - name: insight-api
   newName: ghcr.io/studieo-javry/insight-api
-  newTag: 4cd77019112068a29ae4a0f3c5dd286ff8d61e57
+  newTag: ddfb49fd653e8dc3515f00d0d3b73fe1569c1aee
 - name: noti-api
   newName: ghcr.io/studieo-javry/noti-api
-  newTag: d6f899a1d35f523da18e4e3758446589f2772855
+  newTag: ddfb49fd653e8dc3515f00d0d3b73fe1569c1aee
 - name: publish-api
   newName: ghcr.io/studieo-javry/publish-api
-  newTag: b512cfd8cd4ce42ca47334c495617a5ec770c603
+  newTag: ddfb49fd653e8dc3515f00d0d3b73fe1569c1aee

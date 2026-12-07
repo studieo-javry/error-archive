@@ -76,7 +76,7 @@ configMapGenerator:
 images:
 - name: core-api
   newName: ghcr.io/studieo-javry/core-api
-  newTag: ddfb49fd653e8dc3515f00d0d3b73fe1569c1aee
+  newTag: 67a4db71cf5f61be2aac5fecc59bc0423be4dc48
 - name: iam-api
   newName: ghcr.io/studieo-javry/iam-api
   newTag: ddfb49fd653e8dc3515f00d0d3b73fe1569c1aee

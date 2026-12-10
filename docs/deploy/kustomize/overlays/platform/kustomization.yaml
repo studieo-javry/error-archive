@@ -5,6 +5,7 @@ namespace: platform
 
 resources:
 - ../../base/gateway
+- priorityclass-platform.yaml
 
 configMapGenerator:
 - literals:

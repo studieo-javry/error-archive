@@ -6,6 +6,8 @@
 spring:
   application:
     name: core-api
+  lifecycle:
+    timeout-per-shutdown-phase: 20s   # graceful 단계 최대 대기(진행 중 요청 처리 유예)
   profiles:
     default: local
   jpa:
@@ -19,6 +21,7 @@ spring:
       max-request-size: 25MB
 
 server:
+  shutdown: graceful           # SIGTERM 시 새 요청 거부 + 진행 중 요청 완료 후 종료(preStop 과 보완)
   port: 8081                              # prod/stg 포트 (local yml 에도 동일). 컨테이너/probe/Service 와 일치 필수
   forward-headers-strategy: framework
   # service-to-service internal endpoint (`/internal/error-cases/{id}/full-data`) 와

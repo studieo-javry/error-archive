@@ -15,6 +15,7 @@ spec:
       labels: { app: gateway }
     spec:
       nodeSelector: { role: platform }
+      priorityClassName: platform-critical         # 엣지 — 노드 압박 시 가장 늦게 evict(외부 진입점 보호)
       terminationGracePeriodSeconds: 30
       containers:
         - name: gateway

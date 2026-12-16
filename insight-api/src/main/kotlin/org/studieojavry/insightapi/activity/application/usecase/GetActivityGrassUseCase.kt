@@ -1,7 +1,6 @@
 package org.studieojavry.insightapi.activity.application.usecase
 
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 import org.studieojavry.insightapi.activity.application.port.ActivityDailyRepositoryPort
 import org.studieojavry.insightapi.activity.application.port.UserTimezonePort
 import org.studieojavry.insightapi.activity.domain.GrassMode
@@ -20,7 +19,17 @@ class GetActivityGrassUseCase(
     private val dailyRepository: ActivityDailyRepositoryPort,
     private val userTimezone: UserTimezonePort,
 ) {
-    @Transactional(readOnly = true)
+    /**
+     * 의도적으로 메서드 전체를 트랜잭션으로 감싸지 않는다.
+     *
+     * DB 접근은 [ActivityDailyRepositoryPort.findInRange] 쿼리 1건뿐이고(그 호출이 자체 커넥션을
+     * 짧게 획득·반납), 나머지(타임존 조회 = iam-api 동기 REST, 365일 gap-fill·레벨·스트릭 계산)는
+     * 커넥션이 필요 없다. 과거엔 `@Transactional(readOnly=true)` 로 메서드 전체를 감싸, 느린
+     * 크로스서비스 REST 대기 동안에도 pooled DB 커넥션을 쥔 채 있었다 → 동시 조회가 몰리면
+     * Hikari 풀(10)이 I/O 대기로 전부 파킹되어 고갈, 나머지 요청이 커넥션 획득을 기다리며
+     * 지연이 초 단위로 치솟았다(공개 프로필 잔디는 읽기 폭주 경로). 트랜잭션을 쿼리로만 좁혀
+     * 커넥션 보유 시간을 쿼리 실행 구간으로 한정한다.
+     */
     fun invoke(
         targetUserId: Long,
         from: LocalDate?,

@@ -1,11 +1,14 @@
 package org.studieojavry.insightapi.activity.infrastructure.iam
 
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder
+import org.springframework.boot.http.client.HttpClientSettings
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.web.client.RestClient
 import org.studieojavry.insightapi.shared.config.IamApiProperties
 import org.studieojavry.internalauth.InternalTokenAuthenticationFilter
 import org.studieojavry.internalauth.InternalTokenIssuer
+import java.time.Duration
 
 /**
  * insight-api → iam-api 호출용 RestClient.
@@ -25,6 +28,16 @@ class IamApiRestClientConfig {
     ): RestClient =
         restClientBuilder
             .baseUrl(properties.baseUrl)
+            // 타임아웃 명시 — iam-api 가 느리거나 멈춰도 호출자(잔디 등 핫 리드 경로)가 무한정 대기하지 않게.
+            // core-api 의 iam/noti RestClient 와 동일 정책(connect 2s / read 4s, gateway CB 5s TimeLimiter 안쪽).
+            // 풀링은 Boot 가 detect 한 팩토리(HttpComponents/Jdk)를 그대로 유지.
+            .requestFactory(
+                ClientHttpRequestFactoryBuilder.detect().build(
+                    HttpClientSettings.defaults()
+                        .withConnectTimeout(Duration.ofSeconds(2))
+                        .withReadTimeout(Duration.ofSeconds(4)),
+                ),
+            )
             .requestInterceptor { request, body, execution ->
                 val token = internalTokenIssuer.issue(
                     subject = "system",

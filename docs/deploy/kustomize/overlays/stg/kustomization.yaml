@@ -82,7 +82,7 @@ images:
   newTag: ddfb49fd653e8dc3515f00d0d3b73fe1569c1aee
 - name: insight-api
   newName: ghcr.io/studieo-javry/insight-api
-  newTag: ddfb49fd653e8dc3515f00d0d3b73fe1569c1aee
+  newTag: 9344baf74a90bfd532e0a183145d4c9059131c18
 - name: noti-api
   newName: ghcr.io/studieo-javry/noti-api
   newTag: ddfb49fd653e8dc3515f00d0d3b73fe1569c1aee

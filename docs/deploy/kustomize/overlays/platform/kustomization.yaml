@@ -25,4 +25,4 @@ generatorOptions:
 images:
 - name: gateway
   newName: ghcr.io/studieo-javry/gateway
-  newTag: 6bfb938983a4c330480fd0a97413bfa38ad51ead
+  newTag: a816003806b0bc42cc216f92969caefa64f23c32

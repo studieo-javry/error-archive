@@ -20,7 +20,9 @@ import java.time.Duration
  *  - 슬라이딩 윈도우 20개 호출 중 50% 실패 → OPEN
  *  - OPEN 상태 30초 → HALF_OPEN 시도
  *  - HALF_OPEN 에서 5건 시도 → 성공률 따라 CLOSED/OPEN 결정
- *  - 모든 호출에 10초 타임아웃
+ *  - TimeLimiter: 기본 10초. 단, **비핵심·빠른 라우트(insight grass/kpis, noti 알림)는 4초로 단축** —
+ *    정상 p95 가 ~100ms 라 4초면 충분하고, 죽은 다운스트림을 빨리 끊어 bulkhead 점유 시간을 줄인다.
+ *    publish 는 PDF 풀 렌더가 수초 걸려 제외(10초 유지), core/iam 도 10초 유지.
  *
  * Bulkhead 정책(왜 필요한가 — stg 장애주입 실측 2026-12-17):
  *  - 이전엔 TimeLimiter 가 **단일 공유 cached thread pool**(unbounded)에서 돌아,
@@ -34,26 +36,33 @@ import java.time.Duration
 @Configuration
 class ResilienceConfig {
 
+    // 모든 라우트 공통 CircuitBreaker 정책(실패율 기반 OPEN). TimeLimiter 만 라우트별로 다르다.
+    private val circuitBreakerConfig: CircuitBreakerConfig =
+        CircuitBreakerConfig.custom()
+            .slidingWindowSize(20)
+            .failureRateThreshold(50f)
+            .waitDurationInOpenState(Duration.ofSeconds(30))
+            .permittedNumberOfCallsInHalfOpenState(5)
+            .minimumNumberOfCalls(10)
+            .build()
+
+    private fun timeLimiter(seconds: Long): TimeLimiterConfig =
+        TimeLimiterConfig.custom().timeoutDuration(Duration.ofSeconds(seconds)).build()
+
     @Bean
     fun defaultCircuitBreakerCustomizer(): Customizer<Resilience4JCircuitBreakerFactory> = Customizer { factory ->
+        // 기본: core / iam / publish → 10초. (publish 는 PDF 풀 렌더가 수초 걸려 단축 불가.)
         factory.configureDefault { id ->
             Resilience4JConfigBuilder(id)
-                .circuitBreakerConfig(
-                    CircuitBreakerConfig.custom()
-                        .slidingWindowSize(20)
-                        .failureRateThreshold(50f)
-                        .waitDurationInOpenState(Duration.ofSeconds(30))
-                        .permittedNumberOfCallsInHalfOpenState(5)
-                        .minimumNumberOfCalls(10)
-                        .build()
-                )
-                .timeLimiterConfig(
-                    TimeLimiterConfig.custom()
-                        .timeoutDuration(Duration.ofSeconds(10))
-                        .build()
-                )
+                .circuitBreakerConfig(circuitBreakerConfig)
+                .timeLimiterConfig(timeLimiter(10))
                 .build()
         }
+        // 비핵심·빠른 라우트(insight grass/kpis, noti 알림) → 4초로 단축(fail-fast). CB 정책은 동일.
+        factory.configure(
+            { builder -> builder.circuitBreakerConfig(circuitBreakerConfig).timeLimiterConfig(timeLimiter(4)) },
+            "insightApiCB", "notiApiCB",
+        )
     }
 
     /**

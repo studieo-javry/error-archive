@@ -44,6 +44,10 @@ dependencies {
 
   // Circuit Breaker (Resilience4j)
   implementation("org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j")
+  // Bulkhead — 라우트별 ThreadPoolBulkhead 격리(한 다운스트림 지연이 게이트웨이 전체를 굶기지 않게).
+  // starter 가 끌고오지 않아 명시 선언해야 Resilience4jBulkheadProvider autoconfig 가 활성화된다.
+  // 버전은 spring-cloud BOM 이 관리(현재 2.3.0).
+  implementation("io.github.resilience4j:resilience4j-bulkhead")
 
   // 분산 추적 — Boot 4 는 추적 자동설정이 별도 모듈이라 브리지만으론 traceId 가 안 생긴다(로그 [,] 빈칸).
   // 이 스타터 = 추적 자동설정 + Brave 브리지 + Zipkin 전송(기본 꺼짐, TRACING_EXPORT_ENABLED 로 켬).
